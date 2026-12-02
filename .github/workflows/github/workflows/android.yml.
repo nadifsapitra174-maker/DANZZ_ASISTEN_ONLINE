@@ -1,0 +1,52 @@
+name: Build DANZZ APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build Android APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Ambil source code
+        uses: actions/checkout@v4
+
+      - name: Siapkan Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Siapkan Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Siapkan Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+
+      - name: Build DANZZ APK
+        run: |
+          if [ -f "app/build.gradle.kts" ]; then
+            PROJECT_DIR="."
+          elif [ -f "DANZZ_ASISTEN_ONLINE/app/build.gradle.kts" ]; then
+            PROJECT_DIR="DANZZ_ASISTEN_ONLINE"
+          else
+            echo "Folder project Android tidak ditemukan!"
+            exit 1
+          fi
+
+          cd "$PROJECT_DIR"
+          gradle --no-daemon assembleDebug
+
+      - name: Simpan APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: DANZZ-ASISTEN-ONLINE-APK
+          path: '**/app/build/outputs/apk/debug/app-debug.apk'
+          if-no-files-found: error
+          
