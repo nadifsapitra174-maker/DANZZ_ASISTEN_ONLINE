@@ -1,0 +1,54 @@
+
+name: Build DANZZ APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build Android APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Locate Project
+        id: project
+        run: |
+          if [ -f "app/build.gradle.kts" ]; then
+            echo "dir=." >> "$GITHUB_OUTPUT"
+          elif [ -f "DANZZ_ASISTEN_ONLINE/app/build.gradle.kts" ]; then
+            echo "dir=DANZZ_ASISTEN_ONLINE" >> "$GITHUB_OUTPUT"
+          else
+            echo "Project Android tidak ditemukan!"
+            exit 1
+          fi
+
+      - name: Build APK
+        run: |
+          cd "${{ steps.project.outputs.dir }}"
+          gradle --no-daemon assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: DANZZ-ASISTEN-ONLINE-APK
+          path: '**/build/outputs/apk/debug/*.apk'
+          if-no-files-found: error
+          
